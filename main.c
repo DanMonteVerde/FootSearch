@@ -1,0 +1,78 @@
+#include "trie.h"
+
+void normalizarPalavra(char* palavra) {
+    int j = 0;
+
+    for (int i = 0; palavra[i] != '\0'; i++) {
+        if (isalpha(palavra[i]) && palavra[i] < 128) {
+            palavra[j++] = tolower(palavra[i]);
+        }
+    }
+
+    palavra[j] = '\0';
+}
+
+void carregarData(NoTrie* raiz){
+    char nomeArquivo[50];
+    char caminho[100];
+
+    for (int i = 1; i <= 100; i++)
+    {
+        sprintf(nomeArquivo, "doc%d.txt", i);
+        sprintf(caminho, "dataset/%s", nomeArquivo);
+
+        FILE *arquivo = fopen(caminho, "r");
+
+        if (arquivo == NULL)
+        {
+            printf("[ERRO] ao abrir %s\n", caminho);
+            continue;
+        }
+
+        char palavra[100];
+        while (fscanf(arquivo, "%99s", palavra) == 1)
+        {
+            normalizarPalavra(palavra);
+            inserirPalavra(raiz, palavra);
+        }
+        
+        
+        fclose(arquivo);
+    }
+    
+}
+
+int main(){
+
+    NoTrie *raiz = criarNoTrie();
+    carregarData(raiz);
+
+    // inserirPalavra(raiz, "bola");
+    // inserirPalavra(raiz, "bolacha");
+    // inserirPalavra(raiz, "boliche");
+    // inserirPalavra(raiz, "bolsonaro");
+    // inserirPalavra(raiz, "bota");
+    // inserirPalavra(raiz, "brasil");
+
+    char prefixo[] = "ney";
+
+    NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
+
+    if (noPrefixo != NULL)
+    {
+        char buffer[100];
+        strcpy(buffer, prefixo);
+
+        int contador = 0;
+        int nivel = strlen(prefixo);
+
+        printf("Sugestoes para '%s':\n", prefixo);
+
+        sugerirAutocomplete(noPrefixo, buffer, nivel, &contador);
+    }
+    else
+    {
+        printf("Nenhuma palavra encontrada.\n");
+    }
+    return 0;
+}
