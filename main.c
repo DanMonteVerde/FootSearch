@@ -54,7 +54,7 @@ int main(){
     // inserirPalavra(raiz, "bota");
     // inserirPalavra(raiz, "brasil");
 
-    char prefixo[] = "ney";
+    char prefixo[] = "ron";
 
     NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
 
