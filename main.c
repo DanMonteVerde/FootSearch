@@ -105,6 +105,19 @@ int main(){
         }
     }
 
+    else if (sscanf(comando, "raiox %99s", palavra) == 1)
+    {
+        NoTrie *no = buscarPrefixo(raiz, palavra);
+        if (no->docs != NULL)
+        {
+            printf("A quantidade de documentos em que o jogador '%s' foi encontrada é de: %d documentos.\n", palavra, contarNos(no->docs));
+
+            printf("A altura atual da palavra '%s' é de %d\n", palavra, alturaABB(no->docs));
+        }
+        
+    }
+    
+
 
     else{
         printf("Comando invalido. \n");
