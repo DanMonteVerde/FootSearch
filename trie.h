@@ -2,12 +2,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include "abb.h"
 
 typedef struct NoTrie {
     struct NoTrie *filhos[26];
     int ehFimDePalavra;
-    // Na Semana 2, você adicionará aqui o ponteiro para a raiz da ABB:
-    // struct NoABB *docs;
+    struct NoABB *docs;
 } NoTrie;
 
 NoTrie* criarNoTrie();

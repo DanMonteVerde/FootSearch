@@ -54,25 +54,38 @@ int main(){
     // inserirPalavra(raiz, "bota");
     // inserirPalavra(raiz, "brasil");
 
-    char prefixo[] = "ron";
+    char prefixo[100];
+    char comando[100];
 
-    NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
+    printf("Digite um comando: ");
+    fgets(comando, sizeof(comando), stdin);
 
-    if (noPrefixo != NULL)
+    if (sscanf(comando, "prefixo %99s", prefixo) == 1)
     {
-        char buffer[100];
-        strcpy(buffer, prefixo);
+        NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
 
-        int contador = 0;
-        int nivel = strlen(prefixo);
+        if (sscanf(comando, "prefixo %99s", prefixo) == 1)
+        {
+            
+            char buffer[100];
+            strcpy(buffer, prefixo);
 
-        printf("Sugestoes para '%s':\n", prefixo);
+            int contador = 0;
+            int nivel = strlen(prefixo);
 
-        sugerirAutocomplete(noPrefixo, buffer, nivel, &contador);
+            printf("Sugestoes para '%s':\n", prefixo);
+
+            sugerirAutocomplete(noPrefixo, buffer, nivel, &contador);
+
+        }
+        else
+        {
+            printf("Nenhuma palavra encontrada.\n");
+        }
     }
-    else
-    {
-        printf("Nenhuma palavra encontrada.\n");
+    else{
+        printf("Comando invalido. \n");
     }
+
     return 0;
 }

@@ -11,6 +11,8 @@ NoTrie* criarNoTrie(){
     {
         novo->filhos[i] = NULL;
     }
+
+    novo->docs = NULL;
     novo->ehFimDePalavra = 0;
     
     return novo;
