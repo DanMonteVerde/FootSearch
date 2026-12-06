@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "abb.h"
+
 
 typedef struct NoTrie {
     struct NoTrie *filhos[26];

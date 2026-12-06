@@ -1,4 +1,5 @@
 #include "trie.h"
+#include "abb.h"
 
 void normalizarPalavra(char* palavra) {
     int j = 0;
@@ -34,6 +35,12 @@ void carregarData(NoTrie* raiz){
         {
             normalizarPalavra(palavra);
             inserirPalavra(raiz, palavra);
+            NoTrie *no = buscarPrefixo(raiz, palavra);
+
+            if (no != NULL && no->ehFimDePalavra)
+            {
+                no->docs = inserirDocumento(no->docs, i);
+            }
         }
         
         
@@ -56,6 +63,7 @@ int main(){
 
     char prefixo[100];
     char comando[100];
+    char palavra[100];
 
     printf("Digite um comando: ");
     fgets(comando, sizeof(comando), stdin);
@@ -82,7 +90,22 @@ int main(){
         {
             printf("Nenhuma palavra encontrada.\n");
         }
+    } 
+    
+    else if (sscanf(comando, "buscar %99s", palavra) == 1){
+        NoTrie *no = buscarPrefixo(raiz, palavra);
+
+        if (no->docs != NULL)
+        {
+            printf("Documentos que contem '%s':\n", palavra);
+            imprimirDocumentos(no->docs);
+        }
+        else {
+            printf("Nenhum documento associado a essa palavra. \n");
+        }
     }
+
+
     else{
         printf("Comando invalido. \n");
     }

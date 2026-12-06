@@ -81,6 +81,4 @@ void sugerirAutocomplete(NoTrie* noPrefixo, char* buffer, int nivel, int* contad
         
     }
     
-    
-    
 }
