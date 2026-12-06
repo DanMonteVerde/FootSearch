@@ -72,7 +72,7 @@ int main(){
     {
         NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
 
-        if (sscanf(comando, "prefixo %99s", prefixo) == 1)
+        if (noPrefixo != NULL)
         {
             
             char buffer[100];
