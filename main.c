@@ -5,8 +5,9 @@ void normalizarPalavra(char* palavra) {
     int j = 0;
 
     for (int i = 0; palavra[i] != '\0'; i++) {
-        if (isalpha(palavra[i]) && palavra[i] < 128) {
-            palavra[j++] = tolower(palavra[i]);
+        unsigned char c = (unsigned char)palavra[i];
+        if (isalpha(c) && palavra[i] < 128) {
+            palavra[j++] = tolower(c);
         }
     }
 
@@ -34,6 +35,7 @@ void carregarData(NoTrie* raiz){
         while (fscanf(arquivo, "%99s", palavra) == 1)
         {
             normalizarPalavra(palavra);
+            if (palavra[0] == '\0') continue;
             inserirPalavra(raiz, palavra);
             NoTrie *no = buscarPrefixo(raiz, palavra);
 
@@ -65,14 +67,17 @@ int main(){
     char comando[100];
     char palavra[100];
 
-    printf("Digite um comando: ");
-    fgets(comando, sizeof(comando), stdin);
+    while (1) {
+        printf("\nDigite um comando (ou 'sair'): ");
+        fgets(comando, sizeof(comando), stdin);
+        if (strncmp(comando, "sair", 4) == 0) break;
 
     if (sscanf(comando, "prefixo %99s", prefixo) == 1)
     {
+        normalizarPalavra(prefixo);
         NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
 
-        if (noPrefixo != NULL)
+        if (prefixo[0] != '\0' && noPrefixo != NULL)
         {
             
             char buffer[100];
@@ -93,9 +98,10 @@ int main(){
     } 
     
     else if (sscanf(comando, "buscar %99s", palavra) == 1){
+        normalizarPalavra(palavra);
         NoTrie *no = buscarPrefixo(raiz, palavra);
 
-        if (no->docs != NULL)
+        if (no != NULL && no->docs != NULL)
         {
             printf("Documentos que contem '%s':\n", palavra);
             imprimirDocumentos(no->docs);
@@ -107,8 +113,9 @@ int main(){
 
     else if (sscanf(comando, "raiox %99s", palavra) == 1)
     {
+        normalizarPalavra(palavra);
         NoTrie *no = buscarPrefixo(raiz, palavra);
-        if (no->docs != NULL)
+        if (no != NULL && no->docs != NULL)
         {
             printf("A quantidade de documentos em que o jogador '%s' foi encontrada é de: %d documentos.\n", palavra, contarNos(no->docs));
 
@@ -121,6 +128,8 @@ int main(){
 
     else{
         printf("Comando invalido. \n");
+    }
+
     }
 
     return 0;
