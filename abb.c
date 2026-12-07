@@ -53,7 +53,7 @@ void imprimirDocumentos(NoABB* raiz){
     if (raiz != NULL)
     {
         imprimirDocumentos(raiz->esq);
-        printf("Documento %d: %d ocorrências\n", raiz->doc_id, raiz->frequencia);
+        printf("Documento %d: %d ocorrencia(s)\n", raiz->doc_id, raiz->frequencia);
         imprimirDocumentos(raiz->dir);
     }
     
