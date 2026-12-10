@@ -59,20 +59,20 @@ int main(){
         printf("\nDigite um comando (ou 'ajuda' / 'sair'): ");
         fgets(comando, sizeof(comando), stdin);
 
-        acao[0] = '\0';
-        palavra1[0] = '\0';
-        palavra2[0] = '\0';
+    char prefixo[100];
+    char palavra[100];
+    char palavra1[100];
+    char palavra2[100];
 
-        sscanf(comando, "%19s %99s %99s", acao, palavra1, palavra2);
+    while (1) {
+        printf("\nDigite um comando (ou 'ajuda' / 'sair'): ");
+        fgets(comando, sizeof(comando), stdin);
+        comando[strcspn(comando, "\r\n")] = '\0';
 
-        normalizarPalavra(acao);
-        normalizarPalavra(palavra1);
-        normalizarPalavra(palavra2);
-
-        if (strcmp(acao, "sair") == 0) {
+        if (strcmp(comando, "sair") == 0) {
             break;
         }
-        else if (strcmp(acao, "ajuda") == 0) {
+        else if (strcmp(comando, "ajuda") == 0) {
             printf("\nComandos disponiveis:\n");
             printf("  prefixo <texto>      - Sugere palavras que comecam com o prefixo\n");
             printf("  buscar <palavra>     - Lista os documentos onde a palavra aparece\n");
@@ -81,65 +81,68 @@ int main(){
             printf("  benchmark <p1> <p2>  - Compara o tempo da Trie+ABB contra busca linear\n");
             printf("  sair                 - Encerra o programa\n");
         }
-        else if (strcmp(acao, "prefixo") == 0 && palavra1[0] != '\0') {
-            NoTrie *noPrefixo = buscarPrefixo(raiz, palavra1);
+        else if (sscanf(comando, "prefixo %99s", prefixo) == 1) {
+            normalizarPalavra(prefixo);
+            NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
 
-            if (noPrefixo != NULL) {
+            if (prefixo[0] != '\0' && noPrefixo != NULL) {
                 char buffer[100];
-                strcpy(buffer, palavra1);
-
+                strcpy(buffer, prefixo);
                 int contador = 0;
-                int nivel = strlen(palavra1);
+                int nivel = strlen(prefixo);
 
-                printf("Sugestoes para '%s':\n", palavra1);
+                printf("Sugestoes para '%s':\n", prefixo);
                 sugerirAutocomplete(noPrefixo, buffer, nivel, &contador);
             } else {
                 printf("Nenhuma palavra encontrada.\n");
             }
         }
-        else if (strcmp(acao, "buscar") == 0 && palavra1[0] != '\0') {
-            NoTrie *no = buscarPrefixo(raiz, palavra1);
+        else if (sscanf(comando, "buscar %99s", palavra) == 1) {
+            normalizarPalavra(palavra);
+            NoTrie *no = buscarPrefixo(raiz, palavra);
 
-            if (no != NULL && no->docs != NULL) {
-                printf("Documentos que contem '%s':\n", palavra1);
+            if (no != NULL && no->ehFimDePalavra && no->docs != NULL) {
+                printf("Documentos com '%s':\n", palavra);
                 imprimirDocumentos(no->docs);
             } else {
                 printf("Nenhum documento associado a essa palavra.\n");
             }
         }
-        else if (strcmp(acao, "raiox") == 0 && palavra1[0] != '\0') {
-            NoTrie *no = buscarPrefixo(raiz, palavra1);
+        else if (sscanf(comando, "raiox %99s", palavra) == 1) {
+            normalizarPalavra(palavra);
+            NoTrie *no = buscarPrefixo(raiz, palavra);
 
-            if (no != NULL && no->docs != NULL) {
-                printf("A quantidade de documentos em que o jogador '%s' foi encontrada e de: %d documentos.\n", palavra1, contarNos(no->docs));
-                printf("A altura atual da palavra '%s' e de %d\n", palavra1, alturaABB(no->docs));
+            if (no != NULL && no->ehFimDePalavra && no->docs != NULL) {
+                printf("Quantidade de documentos: %d\n", contarNos(no->docs));
+                printf("Altura da ABB: %d\n", alturaABB(no->docs));
             } else {
                 printf("Nenhum documento associado a essa palavra.\n");
             }
         }
-        else if (strcmp(acao, "and") == 0 && palavra1[0] != '\0' && palavra2[0] != '\0') {
-            NoTrie *no = buscarPrefixo(raiz, palavra1);
+        else if (sscanf(comando, "and %99s %99s", palavra1, palavra2) == 2) {
+            normalizarPalavra(palavra1);
+            normalizarPalavra(palavra2);
+
+            NoTrie *no1 = buscarPrefixo(raiz, palavra1);
             NoTrie *no2 = buscarPrefixo(raiz, palavra2);
 
-            if (no != NULL && no->ehFimDePalavra &&
-                no->docs != NULL &&
-                no2 != NULL && no2->ehFimDePalavra &&
-                no2->docs != NULL) {
-
-                printf("\n=======BUSCA INDEXADA (TRIE + ABB)=====\n");
-                buscarAND(no->docs, no2->docs);
-
-                printf("\n=====BUSCA LINEAR (TEXTOS EM MEMORIA)======\n");
-                buscarANDLinear(documentos, palavra1, palavra2);
+            if (no1 != NULL && no1->ehFimDePalavra && no1->docs != NULL &&
+                no2 != NULL && no2->ehFimDePalavra && no2->docs != NULL) {
+                buscarAND(no1->docs, no2->docs);
             } else {
-                printf("Nenhum documento associado a essas palavras.\n");
+                printf("Nenhum documento em comum encontrado.\n");
             }
+
+            buscarANDLinear(documentos, palavra1, palavra2);
         }
-        else if (strcmp(acao, "benchmark") == 0 && palavra1[0] != '\0' && palavra2[0] != '\0') {
+        else if (sscanf(comando, "benchmark %99s %99s", palavra1, palavra2) == 2) {
+            normalizarPalavra(palavra1);
+            normalizarPalavra(palavra2);
+
             benchmarkBuscaLinear(raiz, documentos, palavra1, palavra2);
         }
         else {
-            printf("Comando invalido.\n");
+            printf("Comando invalido! Digite 'ajuda' para ver as opcoes.\n");
         }
     }
 
