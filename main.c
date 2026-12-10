@@ -2,7 +2,6 @@
 #include "abb.h"
 #include "busca.h"
 
-
 void carregarData(NoTrie* raiz){
     char nomeArquivo[50];
     char caminho[100];
@@ -33,11 +32,9 @@ void carregarData(NoTrie* raiz){
                 no->docs = inserirDocumento(no->docs, i);
             }
         }
-        
-        
+
         fclose(arquivo);
     }
-    
 }
 
 int main(){
@@ -47,18 +44,7 @@ int main(){
     char* documentos[100] = {NULL};
     carregarDocumentos(documentos);
 
-    char prefixo[100];
     char comando[100];
-    char palavra[100];
-    char palavra1[100];
-    char palavra2[100];
-
-    char acao[20];
-
-    while (1) {
-        printf("\nDigite um comando (ou 'ajuda' / 'sair'): ");
-        fgets(comando, sizeof(comando), stdin);
-
     char prefixo[100];
     char palavra[100];
     char palavra1[100];
@@ -144,8 +130,6 @@ int main(){
         else {
             printf("Comando invalido! Digite 'ajuda' para ver as opcoes.\n");
         }
-    }
-
     }
 
     return 0;
