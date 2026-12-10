@@ -147,6 +147,8 @@ int contarOcorrencias(char * texto, char * palavra){
         }
         pedaco = strtok(NULL, " \n\t.,;:!?()[]{}\"");
     }
+
+    free(copia);
     return contador;
 }
 
