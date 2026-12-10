@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 void buscarAND(NoABB* abb1, NoABB* abb2);
 char* carregarDocumento(const char* caminho);
 void carregarDocumentos(char* documentos[]);

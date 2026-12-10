@@ -135,6 +135,9 @@ int main(){
                 printf("Nenhum documento associado a essas palavras.\n");
             }
         }
+        else if (strcmp(acao, "benchmark") == 0 && palavra1[0] != '\0' && palavra2[0] != '\0') {
+            benchmarkBuscaLinear(raiz, documentos, palavra1, palavra2);
+        }
         else {
             printf("Comando invalido.\n");
         }

@@ -168,3 +168,59 @@ void buscarANDLinear(char* documentos[], char* palavra1, char* palavra2) {
         }
     }
 }
+
+void percorrerANDSilencioso(NoABB* atual, NoABB* maior) {
+    if (atual == NULL) {
+        return;
+    }
+
+    buscarDocumento(maior, atual->doc_id);
+
+    percorrerANDSilencioso(atual->esq, maior);
+    percorrerANDSilencioso(atual->dir, maior);
+}
+
+void benchmarkBuscaLinear(NoTrie* raiz, char* documentos[], char* palavra1, char* palavra2) {
+    int repeticoes = 1000;
+
+    // 1. Mede o tempo da Busca Indexada (Trie + ABB)
+    clock_t inicioIndexada = clock();
+    for (int r = 0; r < repeticoes; r++) {
+        NoTrie *no1 = buscarPrefixo(raiz, palavra1);
+        NoTrie *no2 = buscarPrefixo(raiz, palavra2);
+
+        if (no1 != NULL && no1->ehFimDePalavra && no1->docs != NULL &&
+            no2 != NULL && no2->ehFimDePalavra && no2->docs != NULL) {
+
+            if (contarNos(no1->docs) < contarNos(no2->docs)) {
+                percorrerANDSilencioso(no1->docs, no2->docs);
+            } else {
+                percorrerANDSilencioso(no2->docs, no1->docs);
+            }
+        }
+    }
+    clock_t fimIndexada = clock();
+    double tempoIndexada = (double)(fimIndexada - inicioIndexada) / CLOCKS_PER_SEC;
+
+    // 2. Mede o tempo da Busca Linear (varrendo os textos na memoria)
+    clock_t inicioLinear = clock();
+    for (int r = 0; r < repeticoes; r++) {
+        for (int i = 0; i < 100; i++) {
+            if (documentos[i] == NULL) {
+                continue;
+            }
+            int freq1 = contarOcorrencias(documentos[i], palavra1);
+            int freq2 = contarOcorrencias(documentos[i], palavra2);
+        }
+    }
+    clock_t fimLinear = clock();
+    double tempoLinear = (double)(fimLinear - inicioLinear) / CLOCKS_PER_SEC;
+
+    printf("\n======= BENCHMARK (%d repeticoes) =======\n", repeticoes);
+    printf("Tempo Busca Indexada (Trie + ABB): %.6f segundos\n", tempoIndexada);
+    printf("Tempo Busca Linear (Memoria):      %.6f segundos\n", tempoLinear);
+
+    if (tempoIndexada > 0) {
+        printf("A busca indexada foi %.1f vezes mais rapida!\n", tempoLinear / tempoIndexada);
+    }
+}
