@@ -56,7 +56,7 @@ int main(){
     char acao[20];
 
     while (1) {
-        printf("\nDigite um comando (ou 'sair'): ");
+        printf("\nDigite um comando (ou 'ajuda' / 'sair'): ");
         fgets(comando, sizeof(comando), stdin);
 
         acao[0] = '\0';
@@ -71,6 +71,15 @@ int main(){
 
         if (strcmp(acao, "sair") == 0) {
             break;
+        }
+        else if (strcmp(acao, "ajuda") == 0) {
+            printf("\nComandos disponiveis:\n");
+            printf("  prefixo <texto>      - Sugere palavras que comecam com o prefixo\n");
+            printf("  buscar <palavra>     - Lista os documentos onde a palavra aparece\n");
+            printf("  raiox <palavra>      - Mostra qtd de documentos e altura da ABB\n");
+            printf("  and <p1> <p2>        - Busca documentos com as duas palavras\n");
+            printf("  benchmark <p1> <p2>  - Compara o tempo da Trie+ABB contra busca linear\n");
+            printf("  sair                 - Encerra o programa\n");
         }
         else if (strcmp(acao, "prefixo") == 0 && palavra1[0] != '\0') {
             NoTrie *noPrefixo = buscarPrefixo(raiz, palavra1);
