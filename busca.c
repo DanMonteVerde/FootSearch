@@ -1,12 +1,36 @@
 #include "busca.h"
 
 void normalizarPalavra(char* palavra) {
+    const char *acentos[] = {"á","à","ã","â","Á","À","Ã","Â",
+                             "é","ê","É","Ê",
+                             "í","Í",
+                             "ó","õ","ô","Ó","Õ","Ô",
+                             "ú","Ú",
+                             "ç","Ç"};
+    const char semAcento[] = {'a','a','a','a','a','a','a','a',
+                              'e','e','e','e',
+                              'i','i',
+                              'o','o','o','o','o','o',
+                              'u','u',
+                              'c','c'};
+
     int j = 0;
 
     for (int i = 0; palavra[i] != '\0'; i++) {
         unsigned char c = (unsigned char)palavra[i];
-        if (isalpha(c) && palavra[i] < 128) {
-            palavra[j++] = tolower(c);
+
+        if (c < 128) {
+            if (isalpha(c)) {
+                palavra[j++] = tolower(c);
+            }
+        } else {
+            for (int k = 0; k < 24; k++) {
+                if (strncmp(&palavra[i], acentos[k], 2) == 0) {
+                    palavra[j++] = semAcento[k];
+                    i++;
+                    break;
+                }
+            }
         }
     }
 
