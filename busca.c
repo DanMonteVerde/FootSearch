@@ -1,5 +1,18 @@
 #include "busca.h"
 
+void normalizarPalavra(char* palavra) {
+    int j = 0;
+
+    for (int i = 0; palavra[i] != '\0'; i++) {
+        unsigned char c = (unsigned char)palavra[i];
+        if (isalpha(c) && palavra[i] < 128) {
+            palavra[j++] = tolower(c);
+        }
+    }
+
+    palavra[j] = '\0';
+}
+
 void percorrerAND(NoABB* atual, NoABB* maior, int *encontrados){
     if (atual == NULL)
     {
@@ -71,3 +84,61 @@ char* carregarDocumento(const char* caminho) {
     return texto;
 }
 
+void carregarDocumentos(char * documentos[]) {
+    char caminho[100];
+
+    for (int i = 0; i < 100; i++)
+    {
+        sprintf(caminho, "dataset/doc%d.txt", i+1);
+        documentos[i] = carregarDocumento(caminho);
+
+        if (documentos[i] == NULL)
+        {
+            printf("Erro ao carregar %s\n", caminho);
+        }
+        
+    }
+    
+}
+
+int contarOcorrencias(char * texto, char * palavra){
+    int contador = 0;
+    char *copia = malloc(strlen(texto) + 1);
+
+    if (copia == NULL) {
+        return 0;
+    }
+
+    strcpy(copia, texto);
+
+    char *pedaco = strtok(copia, " \n\t.,;:!?()[]{}\"");
+
+    while (pedaco != NULL)
+    {
+        normalizarPalavra(pedaco);
+
+        if (strcmp(pedaco, palavra) == 0)
+        {
+            contador++;
+        }
+        pedaco = strtok(NULL, " \n\t.,;:!?()[]{}\"");
+    }
+    return contador;
+}
+
+void buscarANDLinear(char* documentos[], char* palavra1, char* palavra2) {
+    for (int i = 0; i < 100; i++) {
+
+        if (documentos[i] == NULL) {
+            continue;
+        }
+
+        int freq1 = contarOcorrencias(documentos[i], palavra1);
+        int freq2 = contarOcorrencias(documentos[i], palavra2);
+
+        if (freq1 > 0 && freq2 > 0) {
+            printf("Documento %d: %d ocorrencias no total\n",
+                   i + 1, freq1 + freq2);
+        }
+    }
+}

@@ -2,18 +2,6 @@
 #include "abb.h"
 #include "busca.h"
 
-void normalizarPalavra(char* palavra) {
-    int j = 0;
-
-    for (int i = 0; palavra[i] != '\0'; i++) {
-        unsigned char c = (unsigned char)palavra[i];
-        if (isalpha(c) && palavra[i] < 128) {
-            palavra[j++] = tolower(c);
-        }
-    }
-
-    palavra[j] = '\0';
-}
 
 void carregarData(NoTrie* raiz){
     char nomeArquivo[50];
@@ -56,6 +44,8 @@ int main(){
 
     NoTrie *raiz = criarNoTrie();
     carregarData(raiz);
+    char* documentos[100] = {NULL};
+    carregarDocumentos(documentos);
 
     char prefixo[100];
     char comando[100];
@@ -117,19 +107,29 @@ int main(){
         
     }
 
-    else if(sscanf(comando, "and %99s %99s", palavra1, palavra2) == 2){
+    else if (sscanf(comando, "and %99s %99s", palavra1, palavra2) == 2) {
+
+        normalizarPalavra(palavra1);
+        normalizarPalavra(palavra2);
+
         NoTrie *no = buscarPrefixo(raiz, palavra1);
         NoTrie *no2 = buscarPrefixo(raiz, palavra2);
 
-        if (no != NULL && no->docs != NULL && no2 != NULL && no2->docs != NULL && no->ehFimDePalavra && no2->ehFimDePalavra)
-        {
+        if (no != NULL && no->ehFimDePalavra &&
+            no->docs != NULL &&
+            no2 != NULL && no2->ehFimDePalavra &&
+            no2->docs != NULL) {
+
+            printf("\n=======BUSCA IDEXADA (TRIE + ABB)=====\n");
             buscarAND(no->docs, no2->docs);
-        }
-        else {
-            printf("Nenhum documento associado a essas palavras. \n");
+
+            printf("\n=====BUSCA LINEAR (TEXTOS EM MEMORIA)======\n");
+            buscarANDLinear(documentos, palavra1, palavra2);
+
+        } else {
+            printf("Nenhum documento associado a essas palavras.\n");
         }
     }
-    
 
 
     else{
