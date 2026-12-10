@@ -1,5 +1,6 @@
 #include "trie.h"
 #include "abb.h"
+#include "busca.h"
 
 void normalizarPalavra(char* palavra) {
     int j = 0;
@@ -56,16 +57,11 @@ int main(){
     NoTrie *raiz = criarNoTrie();
     carregarData(raiz);
 
-    // inserirPalavra(raiz, "bola");
-    // inserirPalavra(raiz, "bolacha");
-    // inserirPalavra(raiz, "boliche");
-    // inserirPalavra(raiz, "bolsonaro");
-    // inserirPalavra(raiz, "bota");
-    // inserirPalavra(raiz, "brasil");
-
     char prefixo[100];
     char comando[100];
     char palavra[100];
+    char palavra1[100];
+    char palavra2[100];
 
     while (1) {
         printf("\nDigite um comando (ou 'sair'): ");
@@ -74,7 +70,6 @@ int main(){
 
     if (sscanf(comando, "prefixo %99s", prefixo) == 1)
     {
-        normalizarPalavra(prefixo);
         NoTrie *noPrefixo = buscarPrefixo(raiz, prefixo);
 
         if (prefixo[0] != '\0' && noPrefixo != NULL)
@@ -98,7 +93,6 @@ int main(){
     } 
     
     else if (sscanf(comando, "buscar %99s", palavra) == 1){
-        normalizarPalavra(palavra);
         NoTrie *no = buscarPrefixo(raiz, palavra);
 
         if (no != NULL && no->docs != NULL)
@@ -113,7 +107,6 @@ int main(){
 
     else if (sscanf(comando, "raiox %99s", palavra) == 1)
     {
-        normalizarPalavra(palavra);
         NoTrie *no = buscarPrefixo(raiz, palavra);
         if (no != NULL && no->docs != NULL)
         {
@@ -122,6 +115,19 @@ int main(){
             printf("A altura atual da palavra '%s' é de %d\n", palavra, alturaABB(no->docs));
         }
         
+    }
+
+    else if(sscanf(comando, "and %99s %99s", palavra1, palavra2) == 2){
+        NoTrie *no = buscarPrefixo(raiz, palavra1);
+        NoTrie *no2 = buscarPrefixo(raiz, palavra2);
+
+        if (no != NULL && no->docs != NULL && no2 != NULL && no2->docs != NULL && no->ehFimDePalavra && no2->ehFimDePalavra)
+        {
+            buscarAND(no->docs, no2->docs);
+        }
+        else {
+            printf("Nenhum documento associado a essas palavras. \n");
+        }
     }
     
 
