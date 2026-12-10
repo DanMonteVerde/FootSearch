@@ -1,5 +1,3 @@
-#ifndef BUSCA_H
-#define BUSCA_H
 
 #include "trie.h"
 #include "abb.h"
@@ -15,4 +13,3 @@ void normalizarPalavra(char* palavra);
 void buscarANDLinear(char* documentos[], char* palavra1, char* palavra2);
 void benchmarkBuscaLinear(NoTrie* raiz, char* documentos[], char* palavra1, char* palavra2);
 
-#endif
