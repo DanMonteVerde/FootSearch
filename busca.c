@@ -45,3 +45,29 @@ void buscarAND(NoABB* abb1, NoABB* abb2){
     
 }
 
+char* carregarDocumento(const char* caminho) {
+    FILE *arquivo = fopen(caminho, "r");
+
+    if (arquivo == NULL) {
+        return NULL;
+    }
+
+    fseek(arquivo, 0, SEEK_END);
+    long tamanho = ftell(arquivo);
+    rewind(arquivo);
+
+    char *texto = malloc(tamanho + 1);
+
+    if (texto == NULL) {
+        fclose(arquivo);
+        return NULL;
+    }
+
+    fread(texto, 1, tamanho, arquivo);
+    texto[tamanho] = '\0';
+
+    fclose(arquivo);
+
+    return texto;
+}
+
